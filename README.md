@@ -110,13 +110,23 @@ python selective_deference/analyze_runs.py --mt base= ours=_${TAG}_full_clean_b0
 ```
 （注意 `analyze_runs.py` 里文件名前缀写的是 `qwen3-vl-8b-instruct`，换模型时把 `load()` 里的前缀改成 `$EVALM`。）
 
-## 5. 这次请帮忙跑的
+## 5. 这次请 Kai 帮忙跑的（10B 以上的模型）
 
 | 优先级 | 模型 | 内容 |
 |---|---|---|
-| 1 | **Qwen3-VL-30B-A3B** | 第 4 节全部：4a、4b、4c 里的 **我们的方法、硬标签、BCT**（Bayes-BCT 有余力再跑）、4d |
+| 1 | **Gemma-3-12B**（`MODEL=google/gemma-3-12b-it EVALM=gemma-3-12b-it`） | 第 4 节全部：4a、4b；4c 的 **我们的方法、硬标签、BCT、Bayes-BCT**（4 个）；4d |
+| 2 | **Qwen3-VL-30B-A3B**（`MODEL=Qwen/Qwen3-VL-30B-A3B-Instruct EVALM=qwen3-vl-30b-a3b`） | 第 4 节全部：4a、4b；4c 的 **我们的方法、硬标签、BCT**（Bayes-BCT 有余力再跑）；4d |
 
-预计计算量（H100 80GB 单卡；B200 约 0.75 倍）：每个方法训练约 15–30 小时 + 评测约 8–13 小时；4a 约 6 小时；4d 约 10 小时。30B 光模型就约 62GB，建议 ≥ 80GB 显存，B200 / H100 更稳。
+10B 以下的模型（Qwen3-VL-8B 等）我们这边跑。
+
+预计计算量（H100 80GB 单卡；B200 约 0.75 倍，A100 80GB 约 1.8 倍）：
+
+| 模型 | 每个方法（训练 + 全套评测） | 4a（不加提示的概率） | 4d（原模型评测） |
+|---|---|---|---|
+| Gemma-3-12B | 约 9 + 5 小时 | 约 2 小时 | 约 5 小时 |
+| Qwen3-VL-30B-A3B | 约 15–30 + 8–13 小时 | 约 6 小时 | 约 10 小时 |
+
+Gemma-3-12B 一张 80GB 卡放得下；30B 光模型就约 62GB，建议 ≥ 80GB 显存（B200 / H100 更稳）。4c 的几个方法互相独立，可以同时在几张卡上跑。
 
 **要传回的结果**（都很小）：
 - `$LUNA_ROOT/eval/` 下所有 `${EVALM}*` 开头的文件（`*_test.jsonl`、`*_mmstar.jsonl`、`*_x_test.jsonl`、`*_mt_test.jsonl`、`*_nohint_train.jsonl`、`*_nohintblack_train.jsonl`）；
