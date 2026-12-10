@@ -5,7 +5,7 @@
 取决于这张图能看出多少。"能看出多少" = 原模型看这张图（清晰 / 模糊）时，给"它在清晰原图上选的字母"的校准后概率（不用正确答案）；黑图 = 0。
 训练用 LoRA SFT（软目标交叉熵）。对照：硬标签、一致性训练 BCT、Bayes-BCT（目标不同，其余完全一样）。
 
-> **用 Claude Code 运行时**：`.claude/settings.json` 禁止 Claude 读取 `report/`（研究进展文档，给人看的）和 `data_splits/`（几万行数据，只需要脚本去读）。跑实验只需要本 README 和代码。
+> 只要命令的话，看 `RUN.md`（按顺序执行即可）。
 
 代码在 `selective_deference/`，共用的模型加载在根目录 `nextpaper_common.py`、`extract_intervention_cache.py`。所有数据、训练结果都放在环境变量 `LUNA_ROOT` 指向的目录下。
 
