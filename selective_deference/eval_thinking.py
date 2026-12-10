@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from nextpaper_common import format_mc_prompt, get_condition_image, parse_letter  # noqa: E402
 
 ROOT = os.environ.get("LUNA_ROOT", "/scratch/rhong5/selective_deference")
+os.makedirs(os.path.join(ROOT, "eval"), exist_ok=True)
 LETTERS = "ABCD"
 
 

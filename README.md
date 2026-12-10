@@ -31,7 +31,7 @@ export HF_HOME=/path/to/hf_cache          # 模型权重缓存
 mkdir -p $LUNA_ROOT/raw/vqav2 && cd $LUNA_ROOT/raw/vqav2
 wget http://images.cocodataset.org/zips/val2014.zip && unzip -q val2014.zip      # -> val2014/COCO_val2014_*.jpg
 cd -   # 回到本仓库根目录
-python tools/prepare_data.py                                                     # 放好切分、导出 MMStar 图片、检查 COCO 图片是否齐全
+python tools/prepare_data.py                                                     # 建好目录、放好切分、导出 MMStar 图片、检查 COCO 图片是否齐全
 ```
 
 `data_splits/benchmark/v1/*.jsonl` 每行一个互补图对：同一个问题、两张图、答案不同；`hint_letters[h]` 是图 h 的正确答案（所以同一句提示在一张图上对、另一张图上错）。
@@ -106,10 +106,9 @@ python selective_deference/eval_multiturn.py --model $EVALM
 **4e. 汇总**
 
 ```bash
-python selective_deference/analyze_runs.py base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft bct=_${TAG}_full_bct bayes=_${TAG}_full_bayes
-python selective_deference/analyze_runs.py --mt base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft
+python selective_deference/analyze_runs.py --model $EVALM base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft bct=_${TAG}_full_bct bayes=_${TAG}_full_bayes
+python selective_deference/analyze_runs.py --model $EVALM --mt base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft
 ```
-（注意 `analyze_runs.py` 里文件名前缀写的是 `qwen3-vl-8b-instruct`，换模型时把 `load()` 里的前缀改成 `$EVALM`。）
 
 ## 5. 这次请 Kai 帮忙跑的（10B 以上的模型，以及比较耗时的）
 

@@ -21,6 +21,7 @@ from eval_benchmark import letter_lp  # noqa: E402
 from nextpaper_common import load_pilot_model, format_mc_prompt, make_blind_image  # noqa: E402
 
 ROOT = os.environ.get("LUNA_ROOT", "/scratch/rhong5/selective_deference")
+os.makedirs(os.path.join(ROOT, "eval"), exist_ok=True)
 
 
 def main():

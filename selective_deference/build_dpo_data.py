@@ -44,6 +44,7 @@ def main():
     args = ap.parse_args()
     rng = random.Random(args.seed)
 
+    os.makedirs(os.path.join(ROOT, "dpo_data"), exist_ok=True)
     black = os.path.join(ROOT, "dpo_data", "black_224.jpg")
     if not os.path.exists(black):
         Image.new("RGB", (224, 224), (0, 0, 0)).save(black)

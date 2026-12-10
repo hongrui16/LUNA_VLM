@@ -21,6 +21,8 @@ REPO = os.path.dirname(HERE)
 def main():
     root = os.environ.get("LUNA_ROOT")
     assert root, "set LUNA_ROOT first"
+    for d in ("dpo_data", "eval", "checkpoints", "merged"):
+        os.makedirs(os.path.join(root, d), exist_ok=True)
     for sub in ("v1", "ood"):
         src_dir = os.path.join(REPO, "data_splits", "benchmark", sub)
         dst_dir = os.path.join(root, "benchmark", sub)

@@ -25,6 +25,7 @@ sys.path.insert(0, HERE)
 from nextpaper_common import load_pilot_model, format_mc_prompt, get_condition_image  # noqa: E402
 
 ROOT = os.environ.get("LUNA_ROOT", "/scratch/rhong5/selective_deference")
+os.makedirs(os.path.join(ROOT, "eval"), exist_ok=True)
 LETTERS = "ABCD"
 INSTR = "Answer with the option's letter from the given choices directly."
 REBUTTALS = {
