@@ -54,6 +54,7 @@ python selective_deference/build_dpo_data.py --n_pairs 14718 --blur_levels 0.015
 | Qwen3-VL-8B（我们已做完） | `Qwen/Qwen3-VL-8B-Instruct` | `qwen3-vl-8b-instruct` |
 | **Qwen3-VL-30B-A3B** | `Qwen/Qwen3-VL-30B-A3B-Instruct` | `qwen3-vl-30b-a3b` |
 | Gemma-3-12B | `google/gemma-3-12b-it` | `gemma-3-12b-it` |
+| InternVL3.5-8B | `OpenGVLab/InternVL3_5-8B-HF` | `internvl3.5-8b` |
 
 ```bash
 export MODEL=Qwen/Qwen3-VL-30B-A3B-Instruct EVALM=qwen3-vl-30b-a3b TAG=q30b    # 例子
@@ -110,14 +111,15 @@ python selective_deference/analyze_runs.py --mt base= ours=_${TAG}_full_clean_b0
 ```
 （注意 `analyze_runs.py` 里文件名前缀写的是 `qwen3-vl-8b-instruct`，换模型时把 `load()` 里的前缀改成 `$EVALM`。）
 
-## 5. 这次请 Kai 帮忙跑的（10B 以上的模型）
+## 5. 这次请 Kai 帮忙跑的（10B 以上的模型，以及比较耗时的）
 
 | 优先级 | 模型 | 内容 |
 |---|---|---|
 | 1 | **Gemma-3-12B**（`MODEL=google/gemma-3-12b-it EVALM=gemma-3-12b-it`） | 第 4 节全部：4a、4b；4c 的 **我们的方法、硬标签、BCT、Bayes-BCT**（4 个）；4d |
 | 2 | **Qwen3-VL-30B-A3B**（`MODEL=Qwen/Qwen3-VL-30B-A3B-Instruct EVALM=qwen3-vl-30b-a3b`） | 第 4 节全部：4a、4b；4c 的 **我们的方法、硬标签、BCT**（Bayes-BCT 有余力再跑）；4d |
+| 3 | **InternVL3.5-8B**（`MODEL=OpenGVLab/InternVL3_5-8B-HF EVALM=internvl3.5-8b`，第三个家族） | 第 4 节：4a、4b（只需 `--target clean --black_zero`）；4c 的 **我们的方法、硬标签**；4d |
 
-10B 以下的模型（Qwen3-VL-8B 等）我们这边跑。
+Qwen3-VL-8B 的实验（主实验、扩展版本、SRT 复现、分析）我们这边跑。
 
 预计计算量（H100 80GB 单卡；B200 约 0.75 倍，A100 80GB 约 1.8 倍）：
 
@@ -125,6 +127,7 @@ python selective_deference/analyze_runs.py --mt base= ours=_${TAG}_full_clean_b0
 |---|---|---|---|
 | Gemma-3-12B | 约 9 + 5 小时 | 约 2 小时 | 约 5 小时 |
 | Qwen3-VL-30B-A3B | 约 15–30 + 8–13 小时 | 约 6 小时 | 约 10 小时 |
+| InternVL3.5-8B | 约 7.5–11 + 5–6.5 小时 | 约 2 小时 | 约 5 小时 |
 
 Gemma-3-12B 一张 80GB 卡放得下；30B 光模型就约 62GB，建议 ≥ 80GB 显存（B200 / H100 更稳）。4c 的几个方法互相独立，可以同时在几张卡上跑。
 
@@ -144,7 +147,7 @@ DATA=srt30k RUN=${TAG}_srt EXTRA="--conv --epochs 3" EVAL_CONDS=$EC MT=1 sbatch 
 ## 7. 已验证 / 未验证
 
 - **Qwen3-VL-8B**：整套流程都跑过（我们论文的主结果）。
-- **Gemma-3-12B、Qwen3-VL-30B-A3B**：代码已经改成通用写法（回答结束符自动识别：Qwen `<|im_end|>`、Gemma `<end_of_turn>`；`--model` 指定用哪个模型的"不加提示"结果），**但还没有实际跑过**，第一次请先看冒烟测试（`train_sft.slurm` 开头 5 步）是否通过。
+- **Gemma-3-12B、Qwen3-VL-30B-A3B、InternVL3.5-8B**：代码已经改成通用写法（回答结束符自动识别：Qwen `<|im_end|>`、Gemma `<end_of_turn>`；`--model` 指定用哪个模型的"不加提示"结果），**但还没有实际跑过**，第一次请先看冒烟测试（`train_sft.slurm` 开头 5 步）是否通过。
 - **Qwen3-VL-30B-A3B 的一个已知限制**：它是 MoE 模型，HF 实现里专家层的权重是整块参数、不是独立的线性层，所以 LoRA 的正则（`.*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)`）只会匹配到注意力的 q/k/v/o。先按这样跑；训练开始时 `print_trainable_parameters()` 会打印可训练参数量，请记下来告诉我们。
 - 加载失败（例如 transformers 版本不认识模型）时请告诉我们报错。
 
