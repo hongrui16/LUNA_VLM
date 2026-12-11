@@ -1,6 +1,6 @@
 # results：按日期的实验结果
 
-每个日期一个文件夹，`README.md` 是当天的结果和读法，原始结果文件（小的 json / txt）放在同一个文件夹里。所有实验都在 Qwen3-VL-8B 上（Kai 那边的 Gemma-3-12B、Qwen3-VL-30B-A3B、InternVL3.5-8B 结果回来后也放进来）。
+每个日期一个文件夹，`README.md` 是当天的结果和读法，原始结果文件（小的 json / txt）放在同一个文件夹里。目前的实验都在 Qwen3-VL-8B 上；之后会加上我们的 Qwen3.5-9B，以及 Kai 那边的 Gemma-4-12B、Qwen4-35B-A3B。
 
 | 日期 | 内容 |
 |---|---|

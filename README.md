@@ -59,7 +59,7 @@ python selective_deference/build_dpo_data.py --n_pairs 14718 --blur_levels 0.015
 | **Qwen4-35B-A3B** | `Qwen/Qwen4-35B-A3B` | `qwen4-35b-a3b` | **Kai** | requirements_tf5.txt（transformers ≥ 5.26） |
 
 ```bash
-export MODEL=Qwen/Qwen3-VL-30B-A3B-Instruct EVALM=qwen3-vl-30b-a3b TAG=q30b    # 例子
+export MODEL=google/gemma-4-12B-it EVALM=gemma-4-12b-it TAG=g4    # 例子
 EC=blur0.01,blur0.02,blur0.04,blur0.06,down0.125,down0.0625,gnoise0.3,gnoise0.6,occl0.5
 ```
 
