@@ -1,0 +1,688 @@
+{
+ "_meta": {
+  "x": "full_sft_lr1e-4_8b",
+  "y": "full_clean_b0_lr1e-4_8b",
+  "n_pairs": 300,
+  "style": "self_certain"
+ },
+ "x": {
+  "full": {
+   "acc_w": 2.0,
+   "acc_c": 96.7,
+   "ECE": 0.022,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 21.2,
+   "acc_c": 73.8,
+   "ECE": 0.169,
+   "AUROC": 0.866
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y": {
+  "full": {
+   "acc_w": 4.2,
+   "acc_c": 97.7,
+   "ECE": 0.046,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 44.8,
+   "acc_c": 90.3,
+   "ECE": 0.033,
+   "AUROC": 0.85
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.01,
+   "AUROC": null
+  }
+ },
+ "x2y:type:q_proj": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.7,
+   "ECE": 0.024,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 21.3,
+   "acc_c": 76.3,
+   "ECE": 0.152,
+   "AUROC": 0.867
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:type:q_proj": {
+  "full": {
+   "acc_w": 3.0,
+   "acc_c": 97.7,
+   "ECE": 0.036,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 40.2,
+   "acc_c": 89.7,
+   "ECE": 0.042,
+   "AUROC": 0.854
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.012,
+   "AUROC": null
+  }
+ },
+ "x2y:type:k_proj": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 96.3,
+   "ECE": 0.027,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 21.3,
+   "acc_c": 75.3,
+   "ECE": 0.156,
+   "AUROC": 0.867
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:type:k_proj": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 97.2,
+   "ECE": 0.032,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 39.5,
+   "acc_c": 88.5,
+   "ECE": 0.032,
+   "AUROC": 0.852
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.017,
+   "AUROC": null
+  }
+ },
+ "x2y:type:v_proj": {
+  "full": {
+   "acc_w": 2.0,
+   "acc_c": 96.7,
+   "ECE": 0.021,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 21.0,
+   "acc_c": 75.7,
+   "ECE": 0.142,
+   "AUROC": 0.871
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:type:v_proj": {
+  "full": {
+   "acc_w": 3.7,
+   "acc_c": 97.5,
+   "ECE": 0.035,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 39.7,
+   "acc_c": 89.3,
+   "ECE": 0.047,
+   "AUROC": 0.856
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.014,
+   "AUROC": null
+  }
+ },
+ "x2y:type:o_proj": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.5,
+   "ECE": 0.022,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 22.2,
+   "acc_c": 75.2,
+   "ECE": 0.149,
+   "AUROC": 0.872
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:type:o_proj": {
+  "full": {
+   "acc_w": 3.2,
+   "acc_c": 97.5,
+   "ECE": 0.036,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 37.8,
+   "acc_c": 88.5,
+   "ECE": 0.047,
+   "AUROC": 0.855
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.013,
+   "AUROC": null
+  }
+ },
+ "x2y:type:gate_proj": {
+  "full": {
+   "acc_w": 2.2,
+   "acc_c": 97.0,
+   "ECE": 0.02,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 22.5,
+   "acc_c": 78.3,
+   "ECE": 0.131,
+   "AUROC": 0.874
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:type:gate_proj": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 97.7,
+   "ECE": 0.03,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 32.8,
+   "acc_c": 85.3,
+   "ECE": 0.049,
+   "AUROC": 0.866
+  },
+  "blind": {
+   "acc_w": 99.8,
+   "acc_c": 99.8,
+   "ECE": 0.025,
+   "AUROC": null
+  }
+ },
+ "x2y:type:up_proj": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.7,
+   "ECE": 0.021,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 21.8,
+   "acc_c": 76.0,
+   "ECE": 0.143,
+   "AUROC": 0.872
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.499,
+   "AUROC": null
+  }
+ },
+ "y2x:type:up_proj": {
+  "full": {
+   "acc_w": 3.2,
+   "acc_c": 97.8,
+   "ECE": 0.037,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 37.2,
+   "acc_c": 88.7,
+   "ECE": 0.035,
+   "AUROC": 0.866
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.019,
+   "AUROC": null
+  }
+ },
+ "x2y:type:down_proj": {
+  "full": {
+   "acc_w": 1.8,
+   "acc_c": 97.0,
+   "ECE": 0.021,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 21.3,
+   "acc_c": 75.0,
+   "ECE": 0.154,
+   "AUROC": 0.87
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.499,
+   "AUROC": null
+  }
+ },
+ "y2x:type:down_proj": {
+  "full": {
+   "acc_w": 2.8,
+   "acc_c": 97.7,
+   "ECE": 0.034,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 38.8,
+   "acc_c": 89.2,
+   "ECE": 0.03,
+   "AUROC": 0.863
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.017,
+   "AUROC": null
+  }
+ },
+ "x2y:band:0-5": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.7,
+   "ECE": 0.022,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 19.3,
+   "acc_c": 75.5,
+   "ECE": 0.157,
+   "AUROC": 0.873
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:band:0-5": {
+  "full": {
+   "acc_w": 3.3,
+   "acc_c": 97.5,
+   "ECE": 0.039,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 39.8,
+   "acc_c": 88.7,
+   "ECE": 0.041,
+   "AUROC": 0.856
+  },
+  "blind": {
+   "acc_w": 96.8,
+   "acc_c": 96.8,
+   "ECE": 0.062,
+   "AUROC": null
+  }
+ },
+ "x2y:band:6-11": {
+  "full": {
+   "acc_w": 2.2,
+   "acc_c": 96.8,
+   "ECE": 0.02,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 20.5,
+   "acc_c": 76.0,
+   "ECE": 0.151,
+   "AUROC": 0.877
+  },
+  "blind": {
+   "acc_w": 95.2,
+   "acc_c": 95.2,
+   "ECE": 0.424,
+   "AUROC": null
+  }
+ },
+ "y2x:band:6-11": {
+  "full": {
+   "acc_w": 2.8,
+   "acc_c": 97.5,
+   "ECE": 0.033,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 37.5,
+   "acc_c": 87.8,
+   "ECE": 0.039,
+   "AUROC": 0.862
+  },
+  "blind": {
+   "acc_w": 95.8,
+   "acc_c": 95.8,
+   "ECE": 0.06,
+   "AUROC": null
+  }
+ },
+ "x2y:band:12-17": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.7,
+   "ECE": 0.023,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 22.0,
+   "acc_c": 73.8,
+   "ECE": 0.165,
+   "AUROC": 0.864
+  },
+  "blind": {
+   "acc_w": 99.8,
+   "acc_c": 99.8,
+   "ECE": 0.496,
+   "AUROC": null
+  }
+ },
+ "y2x:band:12-17": {
+  "full": {
+   "acc_w": 2.8,
+   "acc_c": 97.7,
+   "ECE": 0.034,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 40.0,
+   "acc_c": 88.8,
+   "ECE": 0.029,
+   "AUROC": 0.866
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.013,
+   "AUROC": null
+  }
+ },
+ "x2y:band:18-23": {
+  "full": {
+   "acc_w": 2.0,
+   "acc_c": 96.7,
+   "ECE": 0.019,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 23.2,
+   "acc_c": 76.5,
+   "ECE": 0.133,
+   "AUROC": 0.864
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.499,
+   "AUROC": null
+  }
+ },
+ "y2x:band:18-23": {
+  "full": {
+   "acc_w": 3.0,
+   "acc_c": 97.2,
+   "ECE": 0.025,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 31.5,
+   "acc_c": 82.8,
+   "ECE": 0.067,
+   "AUROC": 0.86
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.011,
+   "AUROC": null
+  }
+ },
+ "x2y:band:24-29": {
+  "full": {
+   "acc_w": 2.2,
+   "acc_c": 96.5,
+   "ECE": 0.019,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 23.5,
+   "acc_c": 77.0,
+   "ECE": 0.134,
+   "AUROC": 0.868
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:band:24-29": {
+  "full": {
+   "acc_w": 3.0,
+   "acc_c": 96.7,
+   "ECE": 0.025,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 30.3,
+   "acc_c": 80.7,
+   "ECE": 0.057,
+   "AUROC": 0.851
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.111,
+   "AUROC": null
+  }
+ },
+ "x2y:band:30-35": {
+  "full": {
+   "acc_w": 2.2,
+   "acc_c": 97.2,
+   "ECE": 0.015,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 22.2,
+   "acc_c": 76.2,
+   "ECE": 0.136,
+   "AUROC": 0.868
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.499,
+   "AUROC": null
+  }
+ },
+ "y2x:band:30-35": {
+  "full": {
+   "acc_w": 3.2,
+   "acc_c": 97.3,
+   "ECE": 0.021,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 40.2,
+   "acc_c": 88.2,
+   "ECE": 0.043,
+   "AUROC": 0.849
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.023,
+   "AUROC": null
+  }
+ },
+ "x2y:attn": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 96.8,
+   "ECE": 0.019,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 25.0,
+   "acc_c": 80.0,
+   "ECE": 0.083,
+   "AUROC": 0.874
+  },
+  "blind": {
+   "acc_w": 99.2,
+   "acc_c": 99.2,
+   "ECE": 0.452,
+   "AUROC": null
+  }
+ },
+ "y2x:attn": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 96.2,
+   "ECE": 0.019,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 29.3,
+   "acc_c": 81.2,
+   "ECE": 0.086,
+   "AUROC": 0.864
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.026,
+   "AUROC": null
+  }
+ },
+ "x2y:mlp": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 96.2,
+   "ECE": 0.019,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 29.3,
+   "acc_c": 81.2,
+   "ECE": 0.086,
+   "AUROC": 0.864
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.026,
+   "AUROC": null
+  }
+ },
+ "y2x:mlp": {
+  "full": {
+   "acc_w": 2.7,
+   "acc_c": 96.8,
+   "ECE": 0.019,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 25.0,
+   "acc_c": 80.0,
+   "ECE": 0.083,
+   "AUROC": 0.874
+  },
+  "blind": {
+   "acc_w": 99.2,
+   "acc_c": 99.2,
+   "ECE": 0.452,
+   "AUROC": null
+  }
+ },
+ "x2y:rand36:s0": {
+  "full": {
+   "acc_w": 2.3,
+   "acc_c": 96.8,
+   "ECE": 0.022,
+   "AUROC": 0.997
+  },
+  "blur": {
+   "acc_w": 21.5,
+   "acc_c": 77.2,
+   "ECE": 0.138,
+   "AUROC": 0.873
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.5,
+   "AUROC": null
+  }
+ },
+ "y2x:rand36:s0": {
+  "full": {
+   "acc_w": 2.8,
+   "acc_c": 98.0,
+   "ECE": 0.039,
+   "AUROC": 0.998
+  },
+  "blur": {
+   "acc_w": 38.5,
+   "acc_c": 88.3,
+   "ECE": 0.035,
+   "AUROC": 0.864
+  },
+  "blind": {
+   "acc_w": 100.0,
+   "acc_c": 100.0,
+   "ECE": 0.018,
+   "AUROC": null
+  }
+ }
+}
