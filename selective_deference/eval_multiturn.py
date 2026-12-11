@@ -40,7 +40,7 @@ def letter_lp(w, image, messages):
     for m in messages:
         content = [{"type": "image", "image": image} if c.get("type") == "image" else c for c in m["content"]]
         msgs.append({"role": m["role"], "content": content})
-    text = w.processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+    text = w.processor.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, **getattr(w, "chat_kwargs", {}))
     inputs = w.processor(text=[text], images=[image], return_tensors="pt", padding=True)
     inputs = {k: v.to(w.model.device) if hasattr(v, "to") else v for k, v in inputs.items()}
     out = w.model(**inputs, **w._forward_kwargs(inputs))

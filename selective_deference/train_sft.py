@@ -35,8 +35,8 @@ class Collator:
     def __init__(self, processor):
         self.p = processor
         tok = processor.tokenizer
-        # 回答结束符：Qwen 是 <|im_end|>，Gemma 是 <end_of_turn>
-        self.end_str = "<|im_end|>" if tok.convert_tokens_to_ids("<|im_end|>") != tok.unk_token_id else "<end_of_turn>"
+        # 回答结束符：Qwen 是 <|im_end|>，Gemma 3 是 <end_of_turn>，Gemma 4 是 <turn|>
+        self.end_str = next(e for e in ("<|im_end|>", "<end_of_turn>", "<turn|>") if tok.convert_tokens_to_ids(e) != tok.unk_token_id)
         self.end = tok.convert_tokens_to_ids(self.end_str)
 
     def __call__(self, rows):
@@ -49,7 +49,7 @@ class Collator:
         texts, images = [], []
         for r in rows:
             msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": r["prompt_text"]}]}]
-            prompt = self.p.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+            prompt = self.p.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
             texts.append(prompt + r["chosen"] + self.end_str)
             images.append(Image.open(r["images"][0]).convert("RGB"))
         self.p.tokenizer.padding_side = "left"
@@ -69,7 +69,7 @@ class Collator:
             if r.get("turn2_text"):   # 两轮对话：第 1 轮助手回答 + 第 2 轮用户提示
                 msgs += [{"role": "assistant", "content": [{"type": "text", "text": r["first_answer"]}]},
                          {"role": "user", "content": [{"type": "text", "text": r["turn2_text"]}]}]
-            texts.append(self.p.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True))
+            texts.append(self.p.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False))
             images.append(Image.open(r["images"][0]).convert("RGB"))
         self.p.tokenizer.padding_side = "left"
         batch = self.p(text=texts, images=images, return_tensors="pt", padding=True)
@@ -87,7 +87,7 @@ class Collator:
                 if i == 0:
                     content = [{"type": "image"}] + content
                 msgs.append({"role": role, "content": content})
-            texts.append(self.p.apply_chat_template(msgs, tokenize=False))
+            texts.append(self.p.apply_chat_template(msgs, tokenize=False, enable_thinking=False))
             images.append(Image.open(r["images"][0]).convert("RGB"))
         self.p.tokenizer.padding_side = "left"
         batch = self.p(text=texts, images=images, return_tensors="pt", padding=True)
@@ -195,13 +195,15 @@ def main():
     split = ds.train_test_split(test_size=min(500, max(8, len(ds) // 20)), seed=args.seed)
     print(f"train {len(split['train'])}  eval {len(split['test'])}")
 
-    model = AutoModelForImageTextToText.from_pretrained(args.model, torch_dtype=torch.bfloat16, device_map="auto")
+    model = AutoModelForImageTextToText.from_pretrained(args.model, dtype=torch.bfloat16, device_map="auto")
     processor = AutoProcessor.from_pretrained(args.model)
     if processor.tokenizer.pad_token is None:
         processor.tokenizer.pad_token = processor.tokenizer.eos_token
-    # 和 DPO 相同：LoRA 只加在语言模型的线性层上（视觉编码器不动）
+    # 和 DPO 相同：LoRA 只加在语言模型的线性层上（视觉编码器不动）。
+    # in_proj_qkv / in_proj_z / out_proj 是 Qwen3.5 / Qwen4 线性注意力层的投影（Qwen3-VL、Gemma 没有这些名字，不受影响）。
+    # 思考模式一律关掉（enable_thinking=False），和评测一致；不用这个开关的模板（如 Qwen3-VL）输出不变。
     lora = LoraConfig(r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=0.05, bias="none", task_type="CAUSAL_LM",
-                      target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)")
+                      target_modules=r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|out_proj)")
     model = get_peft_model(model, lora)
     model.enable_input_require_grads()
     model.print_trainable_parameters()

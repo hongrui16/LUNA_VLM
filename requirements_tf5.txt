@@ -1,0 +1,17 @@
+# Second environment for Gemma 4 and Qwen4 (they need transformers 5.x).
+# Qwen4-35B-A3B's config says transformers 5.26.0.dev0: if no 5.26+ release is on PyPI yet, install from source:
+#   pip install git+https://github.com/huggingface/transformers
+torch==2.8.0
+transformers>=5.26
+peft>=0.21.3
+accelerate>=1.15.0
+datasets
+huggingface_hub
+safetensors
+scikit-learn
+scipy
+numpy
+pillow
+pyarrow
+tqdm
+matplotlib

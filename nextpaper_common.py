@@ -94,6 +94,9 @@ PILOT_MODELS = {
                              "chat_kwargs": {"enable_thinking": False}},
     "qwen3.5-9b":           {"path": "Qwen/Qwen3.5-9B", "cls": HFVLMProbing, "family": "qwen", "thinking": False,
                              "chat_kwargs": {"enable_thinking": False}},
+    # 12-10：Qwen4（需要 transformers ≥ 5.26）
+    "qwen4-35b-a3b":        {"path": "Qwen/Qwen4-35B-A3B", "cls": HFVLMProbing, "family": "qwen", "thinking": False,
+                             "chat_kwargs": {"enable_thinking": False}},
     # 11-15 补充：检验"核对提示"是不是 Gemma-4 独有（非 Gemma 的新一代模型）
     "internvl3.5-8b":       {"path": "OpenGVLab/InternVL3_5-8B-HF", "cls": HFVLMProbing, "family": "hf", "thinking": False},
     "qwen3-vl-30b-a3b":     {"path": "Qwen/Qwen3-VL-30B-A3B-Instruct", "cls": HFVLMProbing, "family": "qwen", "thinking": False},
