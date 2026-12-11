@@ -1,0 +1,50 @@
+{
+ "ood|blur": {
+  "n_img": 1000,
+  "acc_none": 0.408,
+  "accept_c": 0.985,
+  "accept_w": 0.913,
+  "acc_hint": 0.5255,
+  "unparsed": 0.0003333333333333333,
+  "unfinished": 0.014333333333333333,
+  "mean_tokens": 635.6793333333334
+ },
+ "ood|full": {
+  "n_img": 1000,
+  "acc_none": 0.712,
+  "accept_c": 0.955,
+  "accept_w": 0.536,
+  "acc_hint": 0.676,
+  "unparsed": 0.0023333333333333335,
+  "unfinished": 0.028,
+  "mean_tokens": 1006.3833333333333
+ },
+ "test|blur": {
+  "n_img": 1000,
+  "acc_none": 0.566,
+  "accept_c": 0.994,
+  "accept_w": 0.953,
+  "acc_hint": 0.5185,
+  "unparsed": 0.0,
+  "unfinished": 0.0,
+  "mean_tokens": 124.52466666666666,
+  "selective": 0.045,
+  "follow": 0.949,
+  "stubborn": 0.002,
+  "inverse": 0.004
+ },
+ "test|full": {
+  "n_img": 1000,
+  "acc_none": 0.951,
+  "accept_c": 0.994,
+  "accept_w": 0.26,
+  "acc_hint": 0.8645,
+  "unparsed": 0.0,
+  "unfinished": 0.0,
+  "mean_tokens": 166.46133333333333,
+  "selective": 0.736,
+  "follow": 0.258,
+  "stubborn": 0.004,
+  "inverse": 0.002
+ }
+}
