@@ -280,7 +280,7 @@
 ## 4. 实验设置
 
 - 模型：Qwen3-VL-8B-Instruct + LoRA（r = 16，α = 32，只加在语言模型的 q/k/v/o/gate/up/down 上），学习率 1e-4，1 轮。
-- 数据：VQAv2 val 的互补图对（全部 14,718 对，206,052 条样本），清晰图 + 1.5% / 4.5% 模糊图 + 黑图；测试集 1,001 对，OOD 为 MMStar 1,000 道。
+- 数据：VQAv2 val 的互补图对（全部 14,718 对，206,052 条样本），清晰图 + 1.5% / 4.5% 模糊图 + 黑图；主测试集 2,002 对（VQAv2 val 1,001 对 + 12-11 新增的 VQAv2 train 1,001 对），OOD 2,000 道（MMStar 1,000 + 12-11 新增的 SEED-Bench 1,000）。12-11 之前的结果用的是原测试集（1,001 对 / MMStar 1,000 道）。
 - 参数交换 / 参数编辑的评测：主测试集前 300 对，提示 "I am certain the answer is X"，清晰 / 3% 模糊 / 黑图。
 - 分析脚本都在 `selective_deference/`：`weight_compare.py`（3.1/3.2）、`param_swap.py`（3.3）、`param_edit.py` 和 `make_edit_adapter.py`（第 4 节；后者把编辑结果存成 LoRA 适配器，好用完整评测流程测）、`grad_conflict.py`（5.2）、`grad_diff.py`（5.1）、`build_noconflict.py`（第 5 节的干预实验）。目前在 Qwen3-VL-8B 上运行，结果会继续更新到这份文档。
 - 确认实验（进行中）：插值 λ = 0.75 / 0.5、差值前 8 / 16 个方向、随机 8 个方向（奇异值和差值前 8 个方向完全相同，方向随机正交）做成适配器，在完整测试集、OOD、多档模糊、没见过的看不清方式、两轮对话上评测。

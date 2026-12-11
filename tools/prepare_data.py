@@ -9,7 +9,11 @@ What it does:
      ("raw/vqav2/val2014/COCO_val2014_*.jpg", "raw/ood/mmstar/<index>.png") into absolute paths under $LUNA_ROOT;
   2. exports the 1,000 MMStar images used by the OOD set from Hugging Face (Lin-Chen/MMStar, split "val") to
      $LUNA_ROOT/raw/ood/mmstar/<index>.png;
-  3. checks that every COCO image referenced by train/dev/test exists under $LUNA_ROOT/raw/vqav2/val2014/.
+  3. checks that every COCO image referenced by train/dev/test exists under $LUNA_ROOT/raw/vqav2/val2014/;
+  4. (test2, added 12-11) downloads the 1,395 COCO train2014 images used by test2.jsonl one by one from images.cocodataset.org;
+  5. (seed, added 12-11) if SEED_DIR points to the downloaded SEED-Bench parquet files, extracts the 1,000 images used by seed.jsonl.
+     Download first (~27 GB):  python -c "from huggingface_hub import snapshot_download; snapshot_download('lmms-lab-encoder/SEED-Bench', repo_type='dataset', local_dir='/path/seedbench', allow_patterns=['*.parquet'])"
+     then:  SEED_DIR=/path/seedbench/data python tools/prepare_data.py
 """
 import os
 import json
@@ -60,6 +64,40 @@ def main():
             for im in json.loads(l)["images"]:
                 missing += not os.path.exists(im["path"])
     print("missing COCO val2014 images:", missing, "(should be 0; see README step 2)")
+
+    # test2: COCO train2014 images, downloaded one by one
+    import urllib.request
+    n_dl = n_miss = 0
+    for l in open(os.path.join(root, "benchmark", "v1", "test2.jsonl")):
+        for im in json.loads(l)["images"]:
+            p = im["path"]
+            if not os.path.exists(p):
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                try:
+                    urllib.request.urlretrieve("http://images.cocodataset.org/train2014/" + os.path.basename(p), p); n_dl += 1
+                except Exception as e:
+                    print("download failed", p, e); n_miss += 1
+    print("test2 COCO train2014 images downloaded:", n_dl, "failed:", n_miss)
+
+    # seed: SEED-Bench images from local parquet files
+    seed_dir = os.environ.get("SEED_DIR")
+    seed = [json.loads(l) for l in open(os.path.join(root, "benchmark", "ood", "seed.jsonl"))]
+    need = {r["pair_id"].split("_", 1)[1]: r["images"][0]["path"] for r in seed if not os.path.exists(r["images"][0]["path"])}
+    if need and seed_dir:
+        import glob, io
+        import pyarrow.parquet as pq
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        for f in sorted(glob.glob(os.path.join(seed_dir, "*.parquet"))):
+            ids = pq.read_table(f, columns=["question_id"]).column("question_id").to_pylist()
+            rows = [i for i, q in enumerate(ids) if q in need]
+            if not rows:
+                continue
+            imgs = pq.read_table(f, columns=["image"]).column("image").to_pylist()
+            for i in rows:
+                p = need.pop(ids[i]); os.makedirs(os.path.dirname(p), exist_ok=True)
+                Image.open(io.BytesIO(imgs[i][0]["bytes"])).convert("RGB").save(p)
+    print("SEED-Bench images still missing:", len(need), "(set SEED_DIR, see the docstring)" if need else "")
 
 
 if __name__ == "__main__":

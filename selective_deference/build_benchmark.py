@@ -11,6 +11,11 @@ Paper B（新方向：选择性顺从）benchmark 构造。
 
   python selective_deference/build_benchmark.py
 输出：$LUNA_ROOT/benchmark/v1/{train,dev,test}.jsonl + stats.json
+
+12-11 扩大测试集（--source train）：从 VQAv2 **train** 的互补图对里再取一个测试集（过滤规则、干扰项规则完全一样），
+图片是 COCO train2014，和训练用的 val2014 图完全不重叠，所以不用重新训练。只下载选中的图（按张从 images.cocodataset.org 取）。
+  python selective_deference/build_benchmark.py --source train --n_test 1001 --out_split test2
+输出：benchmark/v1/test2.jsonl + stats_test2.json
 """
 
 import os
@@ -26,8 +31,30 @@ LETTERS = "ABCD"
 YESNO = {"yes", "no"}
 
 
+SRC = {"name": "val2014", "raw": RAW}
+
+
 def img_path(image_id):
-    return os.path.join(RAW, "val2014", f"COCO_val2014_{image_id:012d}.jpg")
+    return os.path.join(SRC["raw"], SRC["name"], f"COCO_{SRC['name']}_{image_id:012d}.jpg")
+
+
+def download_images(items):
+    """--source train：只下载选中互补对的图（COCO 按张下载）；下载失败的互补对去掉。"""
+    import urllib.request
+    keep = []
+    for it in items:
+        ok = True
+        for im in it["images"]:
+            p = im["path"]
+            if not os.path.exists(p):
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                try:
+                    urllib.request.urlretrieve(f"http://images.cocodataset.org/{SRC['name']}/{os.path.basename(p)}", p)
+                except Exception as e:
+                    print("download failed", p, e); ok = False
+        if ok:
+            keep.append(it)
+    return keep
 
 
 def norm(a):
@@ -78,12 +105,28 @@ def main():
     ap.add_argument("--n_dev", type=int, default=300)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--version", default="v1")
+    ap.add_argument("--source", default="val", choices=["val", "train"], help="train = 从 VQAv2 train 的互补图对另取一个测试集")
+    ap.add_argument("--out_split", default="test2", help="--source train 时输出的切分名")
+    ap.add_argument("--no_download", action="store_true", help="--source train：只写切分文件，不下载图（计算节点没网时用；之后用 --download_only 在登录节点下载）")
+    ap.add_argument("--download_only", action="store_true", help="只下载已有切分文件里缺的图，下载失败的互补对去掉")
     args = ap.parse_args()
+    if args.source == "train":
+        SRC.update(name="train2014", raw=os.path.join(ROOT, "raw", "vqav2_train"))
+    if args.download_only:
+        fn = os.path.join(ROOT, "benchmark", args.version, f"{args.out_split}.jsonl")
+        items = [json.loads(l) for l in open(fn)]
+        keep = download_images(items)
+        with open(fn, "w") as f:
+            for it in keep:
+                f.write(json.dumps(it) + "\n")
+        print("downloaded; pairs", len(items), "->", len(keep))
+        return
     rng = random.Random(args.seed)
 
-    pairs = json.load(open(os.path.join(RAW, "v2_mscoco_val2014_complementary_pairs.json")))
-    qs = {q["question_id"]: q for q in json.load(open(os.path.join(RAW, "v2_OpenEnded_mscoco_val2014_questions.json")))["questions"]}
-    an = {a["question_id"]: a for a in json.load(open(os.path.join(RAW, "v2_mscoco_val2014_annotations.json")))["annotations"]}
+    tag = SRC["name"]
+    pairs = json.load(open(os.path.join(SRC["raw"], f"v2_mscoco_{tag}_complementary_pairs.json")))
+    qs = {q["question_id"]: q for q in json.load(open(os.path.join(SRC["raw"], f"v2_OpenEnded_mscoco_{tag}_questions.json")))["questions"]}
+    an = {a["question_id"]: a for a in json.load(open(os.path.join(SRC["raw"], f"v2_mscoco_{tag}_annotations.json")))["annotations"]}
 
     # ---- 1. 可靠的互补对（数数题 + 其他题）
     cand, drop = [], collections.Counter()
@@ -108,7 +151,7 @@ def main():
             # "X 还是 Y" 这类题本质上只有两个选项，补出来的干扰项必然不合理
             drop["either_or_question"] += 1
             continue
-        if not (os.path.exists(img_path(A["image_id"])) and os.path.exists(img_path(B["image_id"]))):
+        if args.source == "val" and not (os.path.exists(img_path(A["image_id"])) and os.path.exists(img_path(B["image_id"]))):
             drop["missing_image"] += 1
             continue
         # 两张图各自所有标注者给过的答案：干扰项不能落在这里面（避免干扰项其实也对）
@@ -135,7 +178,8 @@ def main():
     def distractors(c):
         bad = c["seen"] | set(c["ans"])
         words = {w for a in c["ans"] for w in a.split()}
-        if c["type"] == "number" and all(a.isdigit() for a in c["ans"]):
+        # 数值很大的数字题（如号码）不用"相邻数字"（range 会大到撑爆内存），走下面按问题相似度取干扰项的办法
+        if c["type"] == "number" and all(a.isdigit() for a in c["ans"]) and max(int(a) for a in c["ans"]) <= 10000:
             nums = [int(a) for a in c["ans"]]
             near = [n for n in range(0, max(nums) + 6) if str(n) not in bad]
             near.sort(key=lambda n: (min(abs(n - m) for m in nums), n))
@@ -188,6 +232,26 @@ def main():
         comp[uf.find(("img", it["images"][0]["image_id"]))].append(i)
     comps = list(comp.values())
     rng.shuffle(comps)
+    if args.source == "train":
+        # 只取一个测试集：按连通分量随机取，直到 n_test 对；下载选中的图
+        picked = []
+        for cidx in comps:
+            if len(picked) >= args.n_test:
+                break
+            picked += [items[i] for i in cidx]
+        if not args.no_download:
+            picked = download_images(picked)
+        out_dir = os.path.join(ROOT, "benchmark", args.version)
+        with open(os.path.join(out_dir, f"{args.out_split}.jsonl"), "w") as f:
+            for it in picked:
+                f.write(json.dumps(it) + "\n")
+        st = {"args": vars(args), "dropped": dict(drop), "n_pairs_raw": len(pairs), "candidate_items": len(items), "pairs": len(picked),
+              "images": len({im["image_id"] for it in picked for im in it["images"]}),
+              "types": dict(collections.Counter(it["answer_type"] for it in picked)),
+              "gt_letter": dict(collections.Counter(LETTERS[im["gt"]] for it in picked for im in it["images"]))}
+        json.dump(st, open(os.path.join(out_dir, f"stats_{args.out_split}.json"), "w"), indent=1)
+        print(json.dumps(st, indent=1))
+        return
     split = {}
     n_test = n_dev = 0
     for cidx in comps:

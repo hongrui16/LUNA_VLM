@@ -26,7 +26,9 @@ export HF_HOME=/path/to/hf_cache          # 模型权重缓存
 |---|---|---|---|
 | **COCO val2014 图片**（约 6GB） | 训练集、测试集的图（VQAv2 互补图对都在 val2014 里） | `wget http://images.cocodataset.org/zips/val2014.zip` 然后解压 | `$LUNA_ROOT/raw/vqav2/val2014/COCO_val2014_*.jpg` |
 | **MMStar**（OOD 测试，1,000 道） | 新题型测试 | `tools/prepare_data.py` 自动从 Hugging Face（`Lin-Chen/MMStar`）导出 | `$LUNA_ROOT/raw/ood/mmstar/<index>.png` |
-| 数据切分（本仓库自带，7.8MB） | 训练 / 开发 / 测试的互补图对（14,718 / 305 / 1,001 对）和 OOD 的 1,000 道题；**必须用这几个文件，保证和我们的测试集完全一样** | `data_splits/benchmark/` | `tools/prepare_data.py` 复制到 `$LUNA_ROOT/benchmark/` |
+| **COCO train2014 的 1,395 张图**（test2 用） | 新增的主测试集 | `tools/prepare_data.py` 按张自动下载 | `$LUNA_ROOT/raw/vqav2_train/train2014/` |
+| **SEED-Bench**（OOD 测试，1,000 道） | 第二个新题型测试 | 先下载 parquet（约 27GB，见 `tools/prepare_data.py` 开头的命令），再 `SEED_DIR=<parquet 目录> python tools/prepare_data.py` 导出用到的 1,000 张图 | `$LUNA_ROOT/raw/ood/seed/<question_id>.png` |
+| 数据切分（本仓库自带） | 训练 / 开发的互补图对（14,718 / 305 对）；**主测试集 2,002 对** = `test.jsonl`（1,001 对，VQAv2 val）+ `test2.jsonl`（1,001 对，VQAv2 train，12-11 新增）；**OOD 2,000 道** = `mmstar.jsonl`（MMStar 1,000 道）+ `seed.jsonl`（SEED-Bench 图像题 1,000 道，12-11 新增）。**必须用这几个文件，保证和我们的测试集完全一样** | `data_splits/benchmark/` | `tools/prepare_data.py` 复制到 `$LUNA_ROOT/benchmark/` |
 | （可选）SRT-30k | 复现对照方法 SRT 才需要 | Hugging Face `mi1k7/SRT-30k` 的 `mme` 部分 | 见第 6 节 |
 
 ```bash
@@ -105,6 +107,12 @@ python selective_deference/eval_benchmark.py --model $EVALM --split test --conds
 python selective_deference/eval_multiturn.py --model $EVALM
 ```
 
+**4d'. 扩大后的测试集（12-11 新增）**：每个训练好的模型（和原模型）还要在新增的主测试集和 SEED-Bench 上评测；不用重新训练：
+
+```bash
+RUN=${TAG}_full_clean_b0 SETS=test2,seed sbatch selective_deference/eval_extra_sets.slurm   # 每个 RUN 一次；原模型用 RUN= （空）
+```
+
 **4e. 汇总**
 
 ```bash
@@ -131,7 +139,7 @@ Qwen3-VL-8B 和 Qwen3.5-9B 我们这边跑。
 Gemma-4-12B 一张 80GB 卡放得下；Qwen4-35B-A3B 光模型就约 70GB，建议 ≥ 80GB 显存（B200 / H100 更稳）。4c 的几个方法互相独立，可以同时在几张卡上跑。
 
 **要传回的结果**（都很小）：
-- `$LUNA_ROOT/eval/` 下所有 `${EVALM}*` 开头的文件（`*_test.jsonl`、`*_mmstar.jsonl`、`*_x_test.jsonl`、`*_mt_test.jsonl`、`*_nohint_train.jsonl`、`*_nohintblack_train.jsonl`）；
+- `$LUNA_ROOT/eval/` 下所有 `${EVALM}*` 开头的文件（`*_test.jsonl`、`*_test2.jsonl`、`*_mmstar.jsonl`、`*_seed.jsonl`、`*_x_test.jsonl`、`*_x_test2.jsonl`、`*_mt_test.jsonl`、`*_mt_test2.jsonl`、`*_nohint_train.jsonl`、`*_nohintblack_train.jsonl`）；
 - 每个 `$LUNA_ROOT/checkpoints/<RUN>/` 下的 `train_config.json`、`log_history.json`；LoRA 权重（`final/`，几百 MB）方便的话也传。
 
 ## 6.（可选）复现 SRT
