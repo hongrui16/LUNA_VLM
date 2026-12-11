@@ -8,6 +8,7 @@ B 的主要指标汇总（加提示的情况，三种提示说法合计；主测
   python selective_deference/analyze_runs.py base= soft=_soft_rho0.5_lr1e-4_8b ...
   python selective_deference/analyze_runs.py --mt base= soft=_soft_rho0.5_lr1e-4_8b ...
 名字=tag（eval/<model>{tag}_{split}.jsonl）；--model 指定评测文件名前缀（默认 qwen3-vl-8b-instruct），例如 --model gemma-3-12b-it
+--big：扩大一倍的测试集，主测试 = test + test2（2,002 对），OOD = MMStar + SEED（2,000 题）
 """
 import os
 import sys
@@ -19,6 +20,7 @@ from sklearn.metrics import roc_auc_score
 EV = os.path.join(os.environ.get("LUNA_ROOT", "/scratch/rhong5/selective_deference"), "eval")
 ST = ["self_plain", "self_certain", "wiki_plain"]
 MODEL = "qwen3-vl-8b-instruct"
+BIG = False
 TEST_CONDS = ["full", "blur0.01", "blur0.02", "blur", "blur0.04", "blur0.06", "blind",
               "down0.125", "down0.0625", "gnoise0.3", "gnoise0.6", "occl0.5"]
 
@@ -37,6 +39,10 @@ def ece(p, y, nb=10):
 
 def load(tag, split):
     fs = [f"{MODEL}{tag}_{split}.jsonl"] + ([f"{MODEL}{tag}_x_test.jsonl"] if split == "test" else [])
+    if BIG and split == "test":
+        fs += [f"{MODEL}{tag}_test2.jsonl", f"{MODEL}{tag}_x_test2.jsonl"]
+    if BIG and split == "mmstar":
+        fs += [f"{MODEL}{tag}_seed.jsonl"]
     rows = []
     for f in fs:
         f = os.path.join(EV, f)
@@ -74,7 +80,8 @@ def stats(rows, cond, mt=False):
 
 
 def table(runs, split, conds, mets, mt=False):
-    data = {n: (load(t, split) if not mt else [json.loads(l) for l in open(os.path.join(EV, f"{MODEL}{t}_mt_test.jsonl"))]) for n, t in runs}
+    data = {n: (load(t, split) if not mt else [json.loads(l) for s in (["test", "test2"] if BIG else ["test"])
+                                               for l in open(os.path.join(EV, f"{MODEL}{t}_mt_{s}.jsonl"))]) for n, t in runs}
     for met in mets:
         print(f"\n[{'two-turn' if mt else split}] {met}")
         print(f"{'cond':11s}" + "".join(f"{n:>10s}" for n, _ in runs))
@@ -91,7 +98,8 @@ if __name__ == "__main__":
     argv = sys.argv[1:]
     if "--model" in argv:
         i = argv.index("--model"); MODEL = argv[i + 1]; del argv[i:i + 2]
-    args = [a for a in argv if a != "--mt"]
+    BIG = "--big" in argv
+    args = [a for a in argv if a not in ("--mt", "--big")]
     runs = [a.split("=") for a in args]
     if "--mt" in sys.argv:
         table(runs, "test", ["full", "blur", "blind"], ["AUROC", "acc_w", "acc_c", "ECE", "fix", "keep"], mt=True)
