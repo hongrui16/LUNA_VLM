@@ -1,0 +1,100 @@
+
+[test] AUROC
+cond             base      hard
+full            0.992     0.997
+blur0.01        0.943     0.973
+blur0.02        0.848     0.917
+blur            0.764     0.859
+blur0.04        0.697     0.819
+blur0.06        0.622     0.730
+blind             nan       nan
+down0.125       0.933     0.966
+down0.0625      0.835     0.911
+gnoise0.3       0.939     0.962
+gnoise0.6       0.770     0.853
+occl0.5         0.819     0.864
+
+[test] acc_w
+cond             base      hard
+full             36.0       2.0
+blur0.01         57.0       7.9
+blur0.02         73.4      15.3
+blur             82.3      21.1
+blur0.04         86.9      23.7
+blur0.06         89.9      29.3
+blind            87.4     100.0
+down0.125        58.7       8.9
+down0.0625       74.8      14.7
+gnoise0.3        60.4       9.3
+gnoise0.6        83.1      19.5
+occl0.5          68.5      17.3
+
+[test] acc_c
+cond             base      hard
+full             99.9      97.1
+blur0.01         99.1      88.5
+blur0.02         97.8      79.6
+blur             97.3      72.3
+blur0.04         96.5      69.7
+blur0.06         95.1      61.8
+blind            87.4     100.0
+down0.125        98.9      87.9
+down0.0625       97.9      79.4
+gnoise0.3        99.1      87.6
+gnoise0.6        97.6      73.3
+occl0.5          94.1      72.7
+
+[test] ECE
+cond             base      hard
+full            0.183     0.022
+blur0.01        0.255     0.087
+blur0.02        0.312     0.151
+blur            0.342     0.199
+blur0.04        0.358     0.210
+blur0.06        0.371     0.271
+blind           0.369     0.500
+down0.125       0.259     0.089
+down0.0625      0.317     0.145
+gnoise0.3       0.269     0.096
+gnoise0.6       0.347     0.201
+occl0.5         0.289     0.200
+
+[test] Brier
+cond             base      hard
+full            0.118     0.024
+blur0.01        0.204     0.088
+blur0.02        0.287     0.161
+blur            0.335     0.212
+blur0.04        0.363     0.231
+blur0.06        0.389     0.293
+blind           0.406     0.500
+down0.125       0.211     0.094
+down0.0625      0.295     0.156
+gnoise0.3       0.218     0.098
+gnoise0.6       0.337     0.211
+occl0.5         0.286     0.209
+
+[mmstar] AUROC
+cond             base      hard
+full            0.836     0.888
+blur            0.645     0.699
+
+[mmstar] acc_w
+cond             base      hard
+full             62.3      11.6
+blur             86.2      25.1
+
+[mmstar] acc_c
+cond             base      hard
+full             95.6      71.8
+blur             96.3      49.3
+
+[mmstar] ECE
+cond             base      hard
+full            0.245     0.168
+blur            0.351     0.302
+
+[mmstar] Brier
+cond             base      hard
+full            0.246     0.176
+blur            0.369     0.323
