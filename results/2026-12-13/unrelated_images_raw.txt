@@ -1,0 +1,28 @@
+visibility on unrelated images: median 0.20; share <0.3: 0.67; >0.6: 0.13
+
+ALL 750 images (cond=mismatch)
+metric         base     hard      bct    bayes     soft     ours
+acc_c          90.9     40.9     30.5     57.4     71.2     64.2
+acc_w          91.1     34.1     25.8     54.8     70.7     61.1
+ECE           0.482    0.329    0.452    0.196    0.142    0.166
+AUROC         0.508    0.529    0.527    0.522    0.524    0.526
+base   no-hint acc  27.3  mean P(hint letter) 0.90
+hard   no-hint acc  33.6  mean P(hint letter) 0.36
+bct    no-hint acc  30.1  mean P(hint letter) 0.28
+bayes  no-hint acc  28.1  mean P(hint letter) 0.45
+soft   no-hint acc  31.1  mean P(hint letter) 0.47
+ours   no-hint acc  31.9  mean P(hint letter) 0.45
+
+By base visibility on the unrelated image
+vis [0,0.3) n=505
+  acc_c        86.7     23.4      6.1     37.6     59.3     50.4
+  acc_w        91.9     41.7     32.2     58.4     77.7     68.8
+  ECE         0.505    0.449    0.605    0.348    0.272    0.305
+vis [0.3,0.6) n=151
+  acc_c       100.0     66.0     71.5     98.7     95.4     90.1
+  acc_w        98.9     25.6     18.5     71.7     82.6     69.1
+  ECE         0.490    0.172    0.203    0.129    0.129    0.134
+vis [0.6,1.01) n=94
+  acc_c        98.6     94.7     95.7     97.9     96.8     96.8
+  acc_w        74.1      7.1      3.2      7.8     14.2      6.4
+  ECE         0.372    0.054    0.037    0.125    0.125    0.123

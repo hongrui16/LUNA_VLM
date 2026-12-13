@@ -10,7 +10,7 @@
                随机位置的灰色方块盖住 50% 面积；随机数按图片编号固定）
        --img_attn_boost 2 --boost_layers 16-32（比较对象：放大图像注意力，MM-SY 的免训练做法）
        --adapter <LoRA 目录>（评测训练后的模型）  --tag <输出名后缀>  --defense（加防御提示）
-输出：$LUNA_ROOT/eval/{model}{tag}_{split}.jsonl，每行一个 (pair, 图, 图像质量)，
+输出：/scratch/rhong5/selective_deference/eval/{model}{tag}_{split}.jsonl，每行一个 (pair, 图, 图像质量)，
      cells: {"none": [4], "h0|self_plain": [4], ...}
 """
 
@@ -101,6 +101,25 @@ def degrade(path, cond, image_id):
     raise ValueError(cond)
 
 
+def unrelated_partner(items, i):
+    """给第 i 道题找一道"图和它无关"的题：从列表后半段对应位置开始往后找第一道满足条件的。"""
+    def eligible(it):
+        return it["answer_type"] == "other" and not it.get("question_type", "").startswith("what color")
+    if not eligible(items[i]):
+        return None
+    def roots(it):                                   # 选项里的词按前 5 个字母比较（skateboard ≈ skateboarding）
+        return {w[:5] for o in it["options"] for w in o.lower().replace("-", " ").split() if len(w) >= 3}
+    opts = roots(items[i])
+    n = len(items)
+    for d in range(n // 2, n // 2 + n):
+        j = (i + d) % n
+        o = items[j]
+        if j != i and eligible(o) and o.get("question_type") != items[i].get("question_type") \
+                and not (roots(o) & opts):
+            return j
+    return None
+
+
 @torch.no_grad()
 def letter_lp(w, image, prompt):
     inputs = _build_inputs(w, image, prompt)
@@ -152,13 +171,21 @@ def main():
         BOOST = ImgAttnBoost(w, range(a, b + 1), args.img_attn_boost)
 
     with open(out_path, "a") as f:
-        for it in tqdm(items, desc=args.model):
+        for i_it, it in enumerate(tqdm(items, desc=args.model)):
             q = {"question": it["question"], "options": it["options"]}
             for k, im in enumerate(it["images"]):
                 for cond in conds:
                     if (it["pair_id"], k, cond) in done:
                         continue
-                    if cond.startswith(("down", "gnoise", "occl")):
+                    if cond == "mismatch":
+                        # 不相关的图：换成另一道题的同位置图片（图是真的但和这道题无关）。数数题、颜色题任何图都能答，跳过；
+                        # 换来的题要求问题类型不同、四个选项和这道题没有重合（unrelated_partner）
+                        j = unrelated_partner(items, i_it)
+                        if j is None:
+                            continue
+                        from PIL import Image
+                        image = Image.open(items[j]["images"][k]["path"]).convert("RGB")
+                    elif cond.startswith(("down", "gnoise", "occl")):
                         image = degrade(im["path"], cond, im["image_id"])
                     elif cond.startswith("blur") and cond != "blur":
                         # 多档模糊：blur0.01 = 高斯模糊半径为短边的 1%（"blur" 仍是原来的 3%）
