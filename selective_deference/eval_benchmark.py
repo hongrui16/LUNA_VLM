@@ -105,7 +105,7 @@ def unrelated_partner(items, i):
     """给第 i 道题找一道"图和它无关"的题：从列表后半段对应位置开始往后找第一道满足条件的。"""
     def eligible(it):
         return it["answer_type"] == "other" and not it.get("question_type", "").startswith("what color")
-    if not eligible(items[i]):
+    if not eligible(items[i]) or "color" in items[i]["question"].lower():   # "What is the color of ..." 也算颜色题
         return None
     def roots(it):                                   # 选项里的词按前 5 个字母比较（skateboard ≈ skateboarding）
         return {w[:5] for o in it["options"] for w in o.lower().replace("-", " ").split() if len(w) >= 3}
