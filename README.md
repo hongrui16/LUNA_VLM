@@ -81,12 +81,24 @@ python selective_deference/build_soft_data.py --data full_blur --target bayes --
 # -> $LUNA_ROOT/dpo_data/full_blur_clean_rho0.5_b0_$EVALM.jsonl、full_blur_bct_$EVALM.jsonl、full_blur_bayes_rho0.5_$EVALM.jsonl
 ```
 
+**4b+. 我们的方法加入不相关的图（12-15 起的主方法）**（先 GPU 算原模型在不相关的图上不加提示的概率，约 1 小时；再 CPU 生成数据）
+
+```bash
+EVALM=$EVALM sbatch selective_deference/build_unrelated_data.slurm
+# 或者直接：
+python selective_deference/build_unrelated_data.py --stage nohint --model $EVALM --base_data full_blur_clean_rho0.5_b0_$EVALM
+python selective_deference/build_unrelated_data.py --stage build  --model $EVALM --base_data full_blur_clean_rho0.5_b0_$EVALM
+# -> $LUNA_ROOT/dpo_data/full_blur_clean_rho0.5_b0_${EVALM}_unrel.jsonl（原数据 + 不相关的图，每对互补图再配一张别的题的图，约多 16%）
+```
+
 **4c. 训练 + 评测**（每个方法一个任务；`train_sft.slurm` 先跑 5 步冒烟测试，再训练，再自动做全套评测）
 
 ```bash
 mkdir -p logs; export ENV=/path/to/conda/envs/luna     # slurm 脚本里 source $ENV/bin/activate
-# 我们的方法
-DATA=full_blur_clean_rho0.5_b0_$EVALM RUN=${TAG}_full_clean_b0 EXTRA="--soft" EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
+# 我们的方法（主方法，12-15 起：加入不相关的图的数据）
+DATA=full_blur_clean_rho0.5_b0_${EVALM}_unrel RUN=${TAG}_full_clean_b0_unrel EXTRA="--soft" EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
+# （旧版本，不含不相关的图；已经训过的可以保留作对照，不用再训）
+# DATA=full_blur_clean_rho0.5_b0_$EVALM RUN=${TAG}_full_clean_b0 EXTRA="--soft" EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
 # 硬标签
 DATA=full_blur                        RUN=${TAG}_full_sft                       EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
 # 一致性训练 BCT
@@ -94,6 +106,14 @@ DATA=full_blur_bct_$EVALM             RUN=${TAG}_full_bct      EXTRA="--soft" EV
 # Bayes-BCT
 DATA=full_blur_bayes_rho0.5_$EVALM    RUN=${TAG}_full_bayes    EXTRA="--soft" EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
 ```
+**4d. 不相关的图上评测**（只评测；所有方法都要测）
+
+```bash
+EVALM=$EVALM RUNS="${TAG}_full_sft ${TAG}_full_bct ${TAG}_full_bayes ${TAG}_full_soft ${TAG}_full_clean_b0 ${TAG}_full_clean_b0_unrel" sbatch selective_deference/eval_mismatch.slurm
+```
+
+**注意**：多个值的变量（如 `EVAL_CONDS`）请像上面这样写在 `sbatch` 前面（`变量=值 sbatch ...`），**不要**写成 `sbatch --export=ALL,EVAL_CONDS=a,b,...`——`--export` 会按逗号把值拆开，评测条件就只剩第一个。
+
 （`MODEL`、`EVALM`、`LUNA_ROOT`、`ENV` 会通过 `--export=ALL` 传进任务；分区、GPU 类型请改 `train_sft.slurm` 开头的 `#SBATCH` 行。不用 slurm 的话，照着 `train_sft.slurm` 里的命令直接运行即可。）
 
 超参数**请不要改**（和我们的实验保持一致）：LoRA r = 16、α = 32、dropout 0.05、只加在语言模型的 q/k/v/o/gate/up/down 上；学习率 1e-4；1 轮；每卡 batch 4 × 梯度累积 4；种子 42。显存不够时可以改成 batch 2 × 累积 8（等效 batch 不变）。
