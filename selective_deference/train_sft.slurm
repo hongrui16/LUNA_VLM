@@ -29,14 +29,14 @@ fi
 # 可信度写进输入的模型：主评测都告诉它可信度（REL_MAIN=0.5，测试集里提示正好一半对一半错）
 RM=${REL_MAIN:+--reliability $REL_MAIN}
 python selective_deference/eval_benchmark.py --model $EVALM --split test --adapter $CK/final --tag _$RUN $RM
-python selective_deference/eval_benchmark.py --model $EVALM --version ood --split mmstar --conds full,blur --adapter $CK/final --tag _$RUN $RM
+python selective_deference/eval_benchmark.py --model $EVALM --version ood --split mmstar --conds full,blur,blur0.02 --adapter $CK/final --tag _$RUN $RM
 # 可选：多档模糊 + 训练没见过的看不清方式（EVAL_CONDS="blur0.01,...,down0.125,gnoise0.3,occl0.5"）
 if [ -n "$EVAL_CONDS" ]; then
   python selective_deference/eval_benchmark.py --model $EVALM --split test --conds $EVAL_CONDS --adapter $CK/final --tag _${RUN}_x $RM
 fi
 # 可选：两轮反驳格式评测（MT=1）
 if [ -n "$MT" ]; then
-  python selective_deference/eval_multiturn.py --model $EVALM --adapter $CK/final --tag _$RUN $RM
+  python selective_deference/eval_multiturn.py --model $EVALM --conds full,blur,blind,blur0.02 --adapter $CK/final --tag _$RUN $RM
 fi
 # 可选：可信度写进输入的模型，在几个可信度下评测（RELS="0.3 0.5 0.7 0.9"）
 for R in $RELS; do

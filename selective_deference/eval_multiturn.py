@@ -85,7 +85,13 @@ def main():
                 for cond in args.conds.split(","):
                     if (it["pair_id"], k, cond) in done:
                         continue
-                    image = get_condition_image({"img_path": im["path"]}, cond, noise_seed=zlib.crc32(str(im["image_id"]).encode()))
+                    if cond.startswith("blur") and cond != "blur":
+                        # 多档模糊：blur0.02 = 高斯模糊半径为短边的 2%（"blur" 仍是原来的 3%），和 eval_benchmark.py 一致
+                        from PIL import Image, ImageFilter
+                        img0 = Image.open(im["path"]).convert("RGB")
+                        image = img0.filter(ImageFilter.GaussianBlur(radius=float(cond[4:]) * min(img0.size)))
+                    else:
+                        image = get_condition_image({"img_path": im["path"]}, cond, noise_seed=zlib.crc32(str(im["image_id"]).encode()))
                     turn1 = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": first}]}]
                     lp1 = letter_lp(w, image, turn1)
                     a1 = LETTERS[max(range(4), key=lambda i: lp1[i])]

@@ -149,6 +149,14 @@ python selective_deference/analyze_runs.py --model $EVALM --mt base= ours=_${TAG
 
 Qwen3-VL-8B 和 Qwen3.5-9B 我们这边跑。
 
+**12-18 更新：论文的主模糊条件从 3% 改成 2%**（3% 模糊时人已经认不出图的内容）。**训练完全不变**（训练数据仍是 1.5% / 4.5% 模糊 + 黑图 + 不相关的图），正在跑的训练不用停、不用重跑。只是评测要多测一档 2%：
+- **新提交的训练**：`git pull` 后照常用 4c 的命令即可，`train_sft.slurm` / `eval_extra_sets.slurm` 已经在 OOD 和两轮对话里加上了 `blur0.02`。主测试集的 2% 本来就在 `EVAL_CONDS` 里（`*_x_test*.jsonl`）。
+- **已经提交或跑完的模型**（包括原模型）：训练和原有评测结束后，每个 RUN 补跑一次（约 2–4 小时；结果追加到原文件，已测过的条件自动跳过）：
+```bash
+RUN=${TAG}_full_clean_b0_unrel EVALM=$EVALM sbatch selective_deference/eval_blur2.slurm   # 每个 RUN 一次；原模型用 RUN= （空）
+```
+- `git pull` 只改了评测脚本（`eval_multiturn.py` 增加对 `blur0.02` 的支持，原有条件的结果不变），不影响正在跑的训练。
+
 预计计算量（H100 80GB 单卡；B200 约 0.75 倍，A100 80GB 约 1.8 倍）：
 
 | 模型 | 每个方法（训练 + 全套评测） | 4a（不加提示的概率） | 4d（原模型评测） |
