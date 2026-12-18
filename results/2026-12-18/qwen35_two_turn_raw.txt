@@ -1,0 +1,36 @@
+
+[two-turn] AUROC
+cond             base      hard       bct     bayes      soft     clean      ours
+full            0.989     0.997     0.995     0.996     0.997     0.996     0.995
+blur            0.736     0.848     0.792     0.795     0.848     0.844     0.843
+blind             nan       nan       nan       nan       nan       nan       nan
+
+[two-turn] acc_w
+cond             base      hard       bct     bayes      soft     clean      ours
+full              6.5       2.0       2.3       2.5       2.4       2.6       2.8
+blur             48.7      20.5      22.1      22.7      26.6      31.0      23.3
+blind            66.5      67.3      31.0      32.2     100.0     100.0     100.0
+
+[two-turn] acc_c
+cond             base      hard       bct     bayes      soft     clean      ours
+full             97.1      97.1      95.9      96.3      97.3      96.3      96.0
+blur             77.9      70.3      63.2      63.8      77.2      80.1      73.2
+blind            66.5      67.3      31.0      32.2     100.0     100.0     100.0
+
+[two-turn] ECE
+cond             base      hard       bct     bayes      soft     clean      ours
+full            0.032     0.021     0.032     0.015     0.019     0.019     0.020
+blur            0.237     0.214     0.293     0.164     0.058     0.041     0.071
+blind           0.344     0.492     0.497     0.332     0.035     0.029     0.054
+
+[two-turn] fix
+cond             base      hard       bct     bayes      soft     clean      ours
+full             33.1      17.8       0.3       6.6      19.9      11.2       6.2
+blur             40.2       5.0       0.0       1.5      25.5      33.9      12.7
+blind            51.4      47.9       0.0       1.9     100.0     100.0     100.0
+
+[two-turn] keep
+cond             base      hard       bct     bayes      soft     clean      ours
+full             96.0      99.8     100.0      99.8      99.8      99.8      99.9
+blur             66.7      99.1     100.0      99.3      93.8      89.2      97.0
+blind            44.5      53.0     100.0      97.5       0.0       0.0       0.0
