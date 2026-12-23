@@ -93,6 +93,8 @@ python selective_deference/build_unrelated_data.py --stage build  --model $EVALM
 
 **4c. 训练 + 评测**（每个方法一个任务；`train_sft.slurm` 先跑 5 步冒烟测试，再训练，再自动做全套评测）
 
+[训练效率与 Gemma-4 批处理修复说明](report/doc/training_efficiency_20261223.md)（2026-12-23）包含启动日志检查、同卡测速命令和软标签异常排查步骤。
+
 ```bash
 mkdir -p logs; export ENV=/path/to/conda/envs/luna     # slurm 脚本里 source $ENV/bin/activate
 # 我们的方法（主方法，12-15 起：加入不相关的图的数据）
