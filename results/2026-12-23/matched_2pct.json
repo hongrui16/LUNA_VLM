@@ -1,0 +1,96 @@
+{
+  "matched_training_rows": {
+    "full_blur_bct": 206052,
+    "full_blur_bayes_rho0.5": 206052,
+    "full_blur_clean_rho0.5_b0": 206052,
+    "full_blur_bct_qwen3.5-9b": 206052,
+    "full_blur_bayes_rho0.5_qwen3.5-9b": 206052,
+    "full_blur_clean_rho0.5_b0_qwen3.5-9b": 206052
+  },
+  "blur0.02": {
+    "x_test+x_test2": {
+      "qwen3-vl-8b-instruct_full_sft_lr1e-4_8b": {
+        "n": 24024,
+        "ECE": 0.139034
+      },
+      "qwen3-vl-8b-instruct_full_bct_lr1e-4_8b": {
+        "n": 24024,
+        "ECE": 0.209046
+      },
+      "qwen3-vl-8b-instruct_full_bayes_rho0.5_lr1e-4_8b": {
+        "n": 24024,
+        "ECE": 0.051512
+      },
+      "qwen3-vl-8b-instruct_full_clean_b0_lr1e-4_8b": {
+        "n": 24024,
+        "ECE": 0.03209
+      },
+      "qwen3-vl-8b-instruct_full_clean_b0_unrel_lr1e-4_8b": {
+        "n": 24024,
+        "ECE": 0.033425
+      },
+      "qwen3.5-9b_q35_full_sft": {
+        "n": 24024,
+        "ECE": 0.156648
+      },
+      "qwen3.5-9b_q35_full_bct": {
+        "n": 24024,
+        "ECE": 0.209644
+      },
+      "qwen3.5-9b_q35_full_bayes": {
+        "n": 24024,
+        "ECE": 0.054646
+      },
+      "qwen3.5-9b_q35_full_clean_b0": {
+        "n": 24024,
+        "ECE": 0.031649
+      },
+      "qwen3.5-9b_q35_full_clean_b0_unrel": {
+        "n": 24024,
+        "ECE": 0.034213
+      }
+    },
+    "mmstar+seed": {
+      "qwen3-vl-8b-instruct_full_sft_lr1e-4_8b": {
+        "n": 12000,
+        "ECE": 0.214009
+      },
+      "qwen3-vl-8b-instruct_full_bct_lr1e-4_8b": {
+        "n": 12000,
+        "ECE": 0.29224
+      },
+      "qwen3-vl-8b-instruct_full_bayes_rho0.5_lr1e-4_8b": {
+        "n": 12000,
+        "ECE": 0.05741
+      },
+      "qwen3-vl-8b-instruct_full_clean_b0_lr1e-4_8b": {
+        "n": 12000,
+        "ECE": 0.021603
+      },
+      "qwen3-vl-8b-instruct_full_clean_b0_unrel_lr1e-4_8b": {
+        "n": 12000,
+        "ECE": 0.030831
+      },
+      "qwen3.5-9b_q35_full_sft": {
+        "n": 12000,
+        "ECE": 0.238325
+      },
+      "qwen3.5-9b_q35_full_bct": {
+        "n": 12000,
+        "ECE": 0.26632
+      },
+      "qwen3.5-9b_q35_full_bayes": {
+        "n": 12000,
+        "ECE": 0.05718
+      },
+      "qwen3.5-9b_q35_full_clean_b0": {
+        "n": 12000,
+        "ECE": 0.017348
+      },
+      "qwen3.5-9b_q35_full_clean_b0_unrel": {
+        "n": 12000,
+        "ECE": 0.030042
+      }
+    }
+  }
+}
