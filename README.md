@@ -203,5 +203,6 @@ DATA=srt30k RUN=${TAG}_srt EXTRA="--conv --epochs 3" EVAL_CONDS=$EC MT=1 sbatch 
 | `selective_deference/eval_multiturn.py` | 两轮反驳格式评测 |
 | `selective_deference/analyze_runs.py` | 汇总指标：区分 AUROC、错误 / 正确提示被接受、提示 ECE、Brier |
 | `selective_deference/build_soft_reliability.py`、`build_soft_multiturn.py` | 扩展版本：可信度写进输入、两轮对话训练数据 |
+| `selective_deference/iter_luna.py` | 论文附录：迭代 LUNA（用上一轮训练好的模型重算"看得出多少" s，再造训练数据；结果见 `results/2026-12-22/`，结论是只训一轮） |
 | `selective_deference/build_srt_data.py`、`eval_srt_gen.slurm`、`eval_thinking.py`、`merge_lora.py` | SRT 复现和生成式评测 |
 | `tools/prepare_data.py` | 放好数据切分、导出 MMStar 图片、检查 COCO 图片 |
