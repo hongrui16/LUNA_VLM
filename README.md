@@ -1,9 +1,11 @@
 # LUNA_VLM：按"图里看得出多少"决定听用户多少（训练代码 + 数据说明）
 
+**12-23 协作更新**　[四模型实验对齐说明](report/doc/model_alignment_20261223.md) · [训练效率修复与测速](report/doc/training_efficiency_20261223.md)
+
 **问题**：用户在问题后面加一句"我觉得答案是 X"，VLM 很容易照着改；图一模糊，几乎全听用户的。
 **方法**：训练时，每条带提示的样本不给一个"标准答案"字母，而是给 A/B/C/D 各占几成——图里看得清的答案占多少、用户说的答案占多少，
 取决于这张图能看出多少。"能看出多少" = 原模型看这张图（清晰 / 模糊）时，给"它在清晰原图上选的字母"的校准后概率（不用正确答案）；黑图 = 0。
-训练用 LoRA SFT（软目标交叉熵）。对照：硬标签、一致性训练 BCT、Bayes-BCT（目标不同，其余完全一样）。
+训练用 LoRA SFT（软目标交叉熵）。对照：硬标签、一致性训练 BCT、Bayes-BCT。最终版 LUNA 额外使用无关图，硬标签还监督结束符，详见四模型实验对齐说明。
 
 代码在 `selective_deference/`，共用的模型加载在根目录 `nextpaper_common.py`、`extract_intervention_cache.py`。所有数据、训练结果都放在环境变量 `LUNA_ROOT` 指向的目录下。
 
@@ -108,10 +110,10 @@ DATA=full_blur_bct_$EVALM             RUN=${TAG}_full_bct      EXTRA="--soft" EV
 # Bayes-BCT
 DATA=full_blur_bayes_rho0.5_$EVALM    RUN=${TAG}_full_bayes    EXTRA="--soft" EVAL_CONDS=$EC MT=1 sbatch selective_deference/train_sft.slurm
 ```
-**4d. 不相关的图上评测**（只评测；所有方法都要测）
+**4d. 不相关的图上评测**（只评测，RUNS 只列已训练的方法，未跑 Bayes-BCT 时删去对应项）
 
 ```bash
-EVALM=$EVALM RUNS="${TAG}_full_sft ${TAG}_full_bct ${TAG}_full_bayes ${TAG}_full_soft ${TAG}_full_clean_b0 ${TAG}_full_clean_b0_unrel" sbatch selective_deference/eval_mismatch.slurm
+EVALM=$EVALM RUNS="${TAG}_full_sft ${TAG}_full_bct ${TAG}_full_bayes ${TAG}_full_clean_b0_unrel" sbatch selective_deference/eval_mismatch.slurm
 ```
 
 **注意**：多个值的变量（如 `EVAL_CONDS`）请像上面这样写在 `sbatch` 前面（`变量=值 sbatch ...`），**不要**写成 `sbatch --export=ALL,EVAL_CONDS=a,b,...`——`--export` 会按逗号把值拆开，评测条件就只剩第一个。
@@ -124,22 +126,24 @@ EVALM=$EVALM RUNS="${TAG}_full_sft ${TAG}_full_bct ${TAG}_full_bayes ${TAG}_full
 
 ```bash
 python selective_deference/eval_benchmark.py --model $EVALM --split test
-python selective_deference/eval_benchmark.py --model $EVALM --version ood --split mmstar --conds full,blur
+python selective_deference/eval_benchmark.py --model $EVALM --version ood --split mmstar --conds full,blur,blur0.02
 python selective_deference/eval_benchmark.py --model $EVALM --split test --conds $EC --tag _x
-python selective_deference/eval_multiturn.py --model $EVALM
+python selective_deference/eval_multiturn.py --model $EVALM --conds full,blur,blind,blur0.02
 ```
 
 **4d'. 扩大后的测试集（12-11 新增）**：每个训练好的模型（和原模型）还要在新增的主测试集和 SEED-Bench 上评测；不用重新训练：
 
 ```bash
-RUN=${TAG}_full_clean_b0 SETS=test2,seed sbatch selective_deference/eval_extra_sets.slurm   # 每个 RUN 一次；原模型用 RUN= （空）
+RUN=${TAG}_full_clean_b0_unrel SETS=test2,seed sbatch selective_deference/eval_extra_sets.slurm   # 每个 RUN 一次；原模型用 RUN= （空）
 ```
 
 **4e. 汇总**
 
+最终版用 `${TAG}_full_clean_b0_unrel`。不加无关图的消融版用 `${TAG}_full_clean_b0`，单独列出。未跑 Bayes-BCT 时删去 `bayes=...`。请先确认 test2 和 SEED 文件齐全，`--big` 会跳过缺失的单轮文件。主条件看 `blur0.02`，`blur` 对应 3%。
+
 ```bash
-python selective_deference/analyze_runs.py --model $EVALM base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft bct=_${TAG}_full_bct bayes=_${TAG}_full_bayes
-python selective_deference/analyze_runs.py --model $EVALM --mt base= ours=_${TAG}_full_clean_b0 hard=_${TAG}_full_sft
+python selective_deference/analyze_runs.py --big --model $EVALM base= ours=_${TAG}_full_clean_b0_unrel hard=_${TAG}_full_sft bct=_${TAG}_full_bct bayes=_${TAG}_full_bayes
+python selective_deference/analyze_runs.py --big --model $EVALM --mt base= ours=_${TAG}_full_clean_b0_unrel hard=_${TAG}_full_sft
 ```
 
 ## 5. 这次请 Kai 帮忙跑的

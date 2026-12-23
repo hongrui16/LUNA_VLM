@@ -102,7 +102,7 @@ if __name__ == "__main__":
     args = [a for a in argv if a not in ("--mt", "--big")]
     runs = [a.split("=") for a in args]
     if "--mt" in sys.argv:
-        table(runs, "test", ["full", "blur", "blind"], ["AUROC", "acc_w", "acc_c", "ECE", "fix", "keep"], mt=True)
+        table(runs, "test", ["full", "blur0.02", "blur", "blind"], ["AUROC", "acc_w", "acc_c", "ECE", "fix", "keep"], mt=True)
     else:
         table(runs, "test", TEST_CONDS, ["AUROC", "acc_w", "acc_c", "ECE", "Brier"])
-        table(runs, "mmstar", ["full", "blur"], ["AUROC", "acc_w", "acc_c", "ECE", "Brier"])
+        table(runs, "mmstar", ["full", "blur0.02", "blur"], ["AUROC", "acc_w", "acc_c", "ECE", "Brier"])
